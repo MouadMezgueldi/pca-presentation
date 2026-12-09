@@ -868,7 +868,19 @@
         g.font = '110px sans-serif'; g.fillText('?', 760, 220); g.font = '24px sans-serif'; g.fillText('des dizaines de dimensions', 560, 310)
       }
       if (i == 1) { line(g, 60, 300, 860, 300, INK, 3); line(g, 60, 300, 60, 30, INK, 3); g.beginPath(); g.strokeStyle = P1; for (let x = 0; x <= 800; x += 10)g.lineTo(60 + x, 300 - (x / 800) ** 3 * 250); g.stroke(); g.fillText('colonnes p', 720, 332); g.fillText('temps de calcul', 70, 40); g.fillStyle = P1; g.fillText('~ O(p³)', 420, 150) }
-      if (i == 2) { line(g, 40, 300, 880, 300, '#94a3b8', 2); line(g, 40, 20, 40, 300, '#94a3b8', 2); g.fillStyle = P3; g.font = '20px sans-serif'; g.fillText('variable x', 780, 326); g.fillText('y', 52, 30); g.font = '26px sans-serif'; const pts = [[60, 260], [160, 150], [260, 240], [360, 120], [460, 220], [560, 100], [660, 200], [760, 80]]; g.beginPath(); g.strokeStyle = P2; pts.forEach(q => g.lineTo(...q)); g.stroke(); line(g, 40, 280, 800, 60, P1, 4); pts.forEach(q => circ(g, q[0], q[1], 8, INK)); circ(g, 860, 170, 12, '#db2777'); g.fillStyle = INK; g.fillText('modèle sur-ajusté', 70, 320); g.fillStyle = '#db2777'; g.fillText('nouveau point', 700, 215) }
+      if (i == 2) {
+        const O = [80, 300], RED = '#ef5350', BLU = '#3b82c4', AX = '#14213d', X = t => O[0] + t * 770, Yv = v => O[1] - v * 255;
+        line(g, O[0], O[1], 875, O[1], AX, 3); line(g, O[0], O[1], O[0], 20, AX, 3);
+        g.fillStyle = AX; g.beginPath(); g.moveTo(885, O[1]); g.lineTo(868, O[1] - 8); g.lineTo(868, O[1] + 8); g.fill(); g.beginPath(); g.moveTo(O[0], 10); g.lineTo(O[0] - 8, 28); g.lineTo(O[0] + 8, 28); g.fill();
+        g.font = '24px serif'; g.textAlign = 'left'; g.fillText('Erreur', 98, 36); g.textAlign = 'right'; g.fillText('Epochs', 880, 334); g.textAlign = 'left';
+        const tr = t => .06 + .9 * Math.exp(-t / .2), va = t => .25 + .65 * Math.exp(-t / .12) + .35 * t, tm = .33;
+        g.fillStyle = 'rgba(219,39,119,.07)'; g.fillRect(X(tm), 22, X(1) + 20 - X(tm), O[1] - 22);
+        g.setLineDash([8, 8]); line(g, X(tm), 30, X(tm), O[1], P3, 2); g.setLineDash([]);
+        g.font = '19px sans-serif'; g.fillStyle = P3; g.fillText('on s\u2019arrête ici', X(tm) - 150, 48); g.fillStyle = '#db2777'; g.fillText('sur-apprentissage', X(tm) + 16, 48);
+        const cur = (f, c) => { g.strokeStyle = c; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); for (let t = .01; t <= 1.0001; t += .01)g.lineTo(X(t), Yv(f(t))); g.stroke(); g.lineCap = 'butt' };
+        cur(tr, RED); cur(va, BLU);
+        g.font = 'bold 24px sans-serif'; g.textAlign = 'right'; g.fillStyle = BLU; g.fillText('Validation', X(1), Yv(va(1)) - 18); g.fillStyle = RED; g.fillText('Entraînement', X(1), Yv(tr(1)) - 18); g.textAlign = 'left'
+      }
       if (i == 3) { line(g, 40, 322, 870, 322, '#94a3b8', 2); line(g, 40, 16, 40, 322, '#94a3b8', 2); const X = D.toy.raw[0], Y = D.toy.raw[1], mx = Math.min(...X), Mx = Math.max(...X), my = Math.min(...Y), My = Math.max(...Y); X.forEach((x, j) => circ(g, 60 + (x - mx) / (Mx - mx) * 780, 310 - (Y[j] - my) / (My - my) * 280, 8, INK)); line(g, 60, 300, 840, 40, P1, 4); g.fillStyle = INK; g.fillText('taille (cm)', 720, 336); g.fillText('poids (kg)', 50, 34); { const m1 = X.reduce((s, v) => s + v, 0) / X.length, m2 = Y.reduce((s, v) => s + v, 0) / Y.length, r = X.reduce((s, v, j) => s + (v - m1) * (Y[j] - m2), 0) / Math.sqrt(X.reduce((s, v) => s + (v - m1) ** 2, 0) * Y.reduce((s, v) => s + (v - m2) ** 2, 0)); g.fillStyle = P1; g.fillText('r = ' + r.toFixed(2), 420, 60) } }
       H(p, ['<p>On ne peut pas dessiner au-delà de 3 dimensions.</p>', '<p>Plus de colonnes, plus de calculs.</p>', '<p>Trop de colonnes pour peu d' + "'" + 'exemples : le modèle apprend le bruit.</p>', '<p>Deux colonnes qui disent la même chose : un seul axe les résume.</p>'][i])
     });
